@@ -1,0 +1,9 @@
+{
+  "companies": {
+    "Company A": ["company a ksa", "establishment 1"],
+    "Company B": ["company b", "establishment 2", "establishment 3"]
+  },
+  "tracker_labels": {
+    "Company A": "COMPANY A"
+  }
+}
