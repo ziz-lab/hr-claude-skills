@@ -1,6 +1,6 @@
 # hr-claude-skills
 
-Eight [Claude](https://claude.ai) skills that automate day-to-day HR operations and recruiting in Saudi Arabia. Instructions are mostly in Arabic. Every step that sends, submits or changes data waits for a person's approval.
+Eight [Claude](https://claude.ai) skills that automate day-to-day HR operations and recruiting in Saudi Arabia. Every step that sends, submits or changes data waits for a person's approval.
 
 | Skill | What it does |
 |---|---|
@@ -20,39 +20,13 @@ Eight [Claude](https://claude.ai) skills that automate day-to-day HR operations 
 
 It matches people by ID, never by name, and skips salary details from partial months.
 
+## Before you start
+- `hr-mastersheet-sync`: copy `companies.example.json` to `companies.json` and add your company names. Needs Python with `openpyxl`.
+- `hr-letter-writer`: needs your company's own letter templates. Arabic wording is kept where Arabic letters need it.
+- `zoho-hr-requests`: forms differ between companies. Give it your form links the first time.
+- `gov-support-tracker`: conditions change. Check hrdf.org.sa before applying.
+
 ## Install
-Zip one skill folder, then upload it in Claude: **Plugins > Add > Upload plugin**. The sync skill needs Python with `openpyxl`, and a `companies.json` copied from the example file.
+Zip one skill folder, then upload it in Claude: **Plugins > Add > Upload plugin**.
 
 No employee data, salaries or company templates are included.
-
----
-
-<div dir="rtl">
-
-# بالعربي
-
-سكيلز Claude لعمليات الموارد البشرية والتوظيف في السعودية.
-
-| السكيل | وش يسوي |
-|---|---|
-| `hr-letter-writer` | خطابات التعريف والتثبيت والخبرة والسفارة من قوالب الشركة |
-| `zoho-hr-requests` | رفع فواتير السداد وخطابات التثبيت في Zoho People ومتابعتها |
-| `hr-mastersheet-sync` | مزامنة ماستر شيت الموظفين من البيرول وزوهو ومقيم وقوى، بتقرير فروقات وموافقة |
-| `gov-support-tracker` | المؤهلين مبدئياً لدعم التوظيف من هدف ومهلة كل موظف، ومطابقة الفواتير |
-| `linkedin-sourcing` | السورسينق على LinkedIn والمتابعة وإضافة المرشحين في Recruitee |
-| `candidate-screening` | فرز السير الذاتية ورسائل المرشحين وأسئلة المقابلة |
-| `interview-scheduler` | تنسيق المقابلات وتحديث Recruitee |
-| `hr-tickets-report` | تحليل تذاكر الدعم وزمن الإغلاق بساعات العمل |
-
-## التركيب
-اضغط مجلد السكيل نفسه (مثل `skills/hr-letter-writer`) كملف ZIP، ثم ارفعه في Claude من **Plugins > Add > Upload plugin**.
-
-## قبل الاستخدام
-- `hr-mastersheet-sync`: انسخ `companies.example.json` باسم `companies.json` وعبّه بأسماء شركاتك. يحتاج `openpyxl`.
-- `hr-letter-writer`: يحتاج قوالب خطابات شركتك.
-- `zoho-hr-requests`: النماذج تختلف من شركة لشركة. أول مرة عطه روابط نماذجك.
-- `gov-support-tracker`: الشروط تتغير. راجع موقع هدف قبل الرفع.
-
-لا ترفع هنا بيانات موظفين ولا رواتب. ملفات Excel وWord وPDF مستثناة في `.gitignore`.
-
-</div>
