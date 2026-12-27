@@ -1,70 +1,75 @@
 ---
 name: hr-mastersheet-sync
-description: يحدّث ماستر شيت الموظفين من البيرول الشهري وزوهو ومقيم وعقود قوى لكل المنشآت، ويطلع تقرير فروقات وينبه على الإقامات والعقود. عند "حدّث الماستر"، "طابق البيرول"، "مين إقامته تنتهي"، "اعكس الموظفين الجدد"، "طبق المعتمد".
+description: Update an employee mastersheet from monthly payroll, Zoho People, Muqeem (Iqamas) and Qiwa (contracts) across several companies. Produces a difference report for approval and flags expiring Iqamas and contracts. Use for "update the mastersheet", "match the payroll", "whose Iqama expires soon", "add new joiners", "apply the approved changes".
 ---
 
-# مزامنة الماستر شيت
+# Mastersheet sync
 
-الرد بالعربي ومختصر. الماستر فيه رواتب وآيبانات: لا تطبع صفوف كاملة في المحادثة، ولا تنشر التقرير كرابط. سلّمه كملف فقط.
+Reply briefly, in the user's language. The mastersheet holds salaries and IBANs: never print whole rows in the chat, and never publish the report as a link. Deliver it as a file only.
 
-## القاعدة
-1. `plan` يطلع تقرير فروقات. **ما يلمس الماستر**.
-2. المستخدم يكتب «نعم» في عمود «موافق؟».
-3. `apply` يطبق المعتمد فقط على **نسخة جديدة**، ويضيف ورقة «سجل التحديثات» (قبل / بعد).
-لا تعدّل الماستر يدوياً، ولا تعبّي «نعم» عن المستخدم، ولا تحذف صفوف. المغادر تتغير حالته فقط.
+## The rule
+1. `plan` writes a difference report. **It never touches the master.**
+2. The user chooses "Yes" in the **Approve?** column.
+3. `apply` writes only the approved rows to a **new copy** and adds an "Update Log" sheet with before and after values.
 
-## 1. اجمع المصادر
-| المصدر | من وين | وش ينعكس |
+Do not edit the master by hand, do not fill in "Yes" for the user, and do not delete rows. For a leaver, only the status changes.
+
+## 1. Collect the sources
+| Source | Where from | What it updates |
 |---|---|---|
-| الماستر | ملف Excel من المستخدم أو من مجلد الشركة. خذ الأحدث تعديلاً | الأساس |
-| البيرول | الملف الشهري من فريق الرواتب (إيميل أو مجلد) | الراتب والبدلات، البنك، المشروع، المنشأة، الجدد، المغادرين |
-| زوهو | قائمة الموظفين في Zoho People، مرتبة بالأحدث إضافة | الجدد فقط |
-| مقيم | تصدير من muqeem.sa، **ملف لكل منشأة** | تاريخ انتهاء الإقامة، المقيمين الجدد، اللي طلعوا من الكفالة |
-| قوى | تصدير العقود من قوى، **ملف لكل منشأة** | ورقة «عقود قوى» وتنبيهات الانتهاء |
+| Master | Excel file from the user or the company folder. Take the most recently modified one | The base |
+| Payroll | Monthly file from the payroll team | Salary and allowances, bank, project, company, joiners, leavers |
+| Zoho | Employee list in Zoho People, newest first | New joiners only |
+| Muqeem | Export from muqeem.sa, **one file per company** | Iqama expiry dates, new residents, people no longer sponsored |
+| Qiwa | Contracts export from Qiwa, **one file per establishment** | "Qiwa Contracts" sheet and expiry alerts |
 
-- مقيم وقوى: الدخول ورمز التحقق على المستخدم. لا تطلب الرمز ولا تكتبه. بعد دخوله إما يصدّر الملف بنفسه، أو تقرأ القائمة من الصفحة وتحفظها JSON.
-- زوهو من المتصفح: اقرأ جدول القائمة كنص. احفظ JSON بنفس عناوين الأعمدة الإنجليزية (`National ID/Iqama No.`, `EmployeeID`, `Date of joining`, `English Name (First Middle and Last)`, `Employee type`, `Employee status`...). لا تعتمد على تاريخ الإقامة في زوهو إلا إذا كان محدّث.
-- مصدر ما وصل؟ كمّل بالباقي، والتقرير يكتب وش الناقص.
+- Muqeem and Qiwa: the user signs in and enters the verification code. Never ask for the code or type it. After sign-in, either the user exports the file or you read the list from the page and save it as JSON.
+- Zoho in the browser: read the list as text and save JSON with the same English column names (`National ID/Iqama No.`, `EmployeeID`, `Date of joining`, `English Name (First Middle and Last)`, `Employee type`, `Employee status`...). Rely on the Iqama date in Zoho only if the company keeps it current.
+- A source is missing? Continue with the rest. The report states what was not provided.
 
-## 2. التقرير
+## 2. Create the report
 ```bash
 python3 -I scripts/sync.py plan --config companies.json --master Mastersheet.xlsx --payroll payroll.xlsx --zoho zoho.json \
   --muqeem "Company A=muqeem_a.xlsx" --muqeem "Company B=muqeem_b.xlsx" \
-  --qiwa "Establishment 1=qiwa_1.xlsx" --qiwa "Establishment 2=qiwa_2.xlsx" --out "تقرير مزامنة الماستر.xlsx"
+  --qiwa "Establishment 1=qiwa_1.xlsx" --qiwa "Establishment 2=qiwa_2.xlsx" --out "Mastersheet sync report.xlsx"
 ```
-- ملف قوى واحد فيه عمود المنشأة: `--qiwa "*=qiwa.json"`. وإذا كان قديم أضف `--qiwa-alerts-only` عشان ينبه بدون ما يعكس.
-- إذا طلع `STOP` اقرأ السبب وقله للمستخدم. لا تعدّل السكربت عشان يمشي.
-- بعد `plan` و`apply` شغّل `scripts/recalc.py` من سكيل xlsx عشان تطلع أرقام المعادلات.
+- One Qiwa file with an establishment column: `--qiwa "*=qiwa.json"`. If it is old, add `--qiwa-alerts-only` to get alerts without writing contracts.
+- If the script prints `STOP`, read the reason and tell the user. Do not change the script to get past it.
+- After `plan` and `apply`, recalculate the workbook (for example with LibreOffice or the xlsx skill's `recalc.py`) so formula results are visible.
 
-## 3. القواعد اللي يطبقها السكربت
-- المطابقة برقم الهوية أو الإقامة فقط. لا مطابقة بالاسم.
-- **الشهر الجزئي**: إذا `GROSS` لا يساوي `SALARY MASTER` ما تنعكس البدلات، لأن فيها أيام ناقصة أو متأخرات. ينعكس تفصيل الراتب من شهر كامل فقط.
-- الآيبان يفحص mod-97 ويحتاج قرار دائماً: تأكد من إخلاء طرف البنك إذا عنده تثبيت راتب.
-- غياب الموظف عن البيرول **لا يعني** استقالته، لأن الملف قد يغطي جزء من الموظفين. المغادر من `Leaving Date` ويؤكد من طلب إنهاء الخدمة.
-- سجلات زوهو بلا هوية أو إقامة سعودية (مكاتب خارجية وحسابات عامة) تُترك.
-- التاريخ الهجري ينقلب ميلادي بمكتبة `hijridate` إذا مثبتة، وإلا ينبه عليه ولا يُخمن.
+## 3. Rules the script enforces
+- People are matched by ID or Iqama number only, never by name.
+- **Partial months**: when `GROSS` differs from `SALARY MASTER`, the breakdown is not applied, because it contains missing days or arrears. Salary details come from full months only.
+- IBANs are checked with mod-97 and always need a decision. Check bank clearance if a salary confirmation was issued.
+- Missing from payroll does **not** mean resigned, since the file may cover only part of the staff. Leavers come from `Leaving Date` and are confirmed against the offboarding request.
+- Zoho records without a Saudi ID or Iqama (overseas offices, shared accounts) are skipped.
+- Hijri dates are converted when the `hijridate` package is installed. Otherwise they are flagged, never guessed.
 
-## 4. المنشآت
-أسماء المنشأة تختلف بين المصادر. انسخ `companies.example.json` باسم `companies.json` وعبّه مع المستخدم، ومرره بـ `--config companies.json`:
-- `companies`: اسم الشركة في الماستر، ومعه كل أسمائها في مقيم وقوى والتراكر.
-- `tracker_labels`: تسمية الشركة في ورقة Iqama Tracker إذا كانت مختلفة.
+## 4. Companies and establishments
+The same company often has different names in each source. Copy `companies.example.json` to `companies.json`, fill it in with the user and pass it with `--config`:
+- `companies`: the name used in the master, with every name it has in Muqeem, Qiwa and the tracker.
+- `tracker_labels`: the name used in the Iqama Tracker sheet, if different.
 
-منشأة جديدة: اسأل المستخدم وأضفها لملف الإعداد. لا تخمّن.
+For a new establishment, ask the user and add it to the file. Do not guess.
 
-## 5. التسليم
-أرسل الملف، ثم 4 أسطر كحد أقصى: كم تغيير جاهز، كم يحتاج قرار، أهم 3 تنبيهات عاجلة بالاسم والتاريخ، ووش المصدر الناقص.
+## 5. Deliver
+Send the file, then at most four lines: changes ready to approve, changes needing a decision, the three most urgent alerts with name and date, and any missing source.
 
-## 6. التطبيق ("طبق المعتمد")
+## 6. Apply the approved changes
 ```bash
 python3 -I scripts/sync.py apply --config companies.json --master Mastersheet.xlsx --report report_approved.xlsx --out Mastersheet_new.xlsx
 ```
-- نزّل الماستر من جديد قبل التطبيق. أي خانة تغيرت بعد التقرير يتخطاها السكربت ويذكرها في `skipped`.
-- راجع بتشغيل `plan` على النسخة الجديدة: التغييرات المعتمدة لازم تختفي.
-- الحفظ مكان الأصل بعد موافقة صريحة، ومع نسخة احتياطية بتاريخ اليوم.
+- Download the master again first. Any cell that changed after the report is skipped and listed under `skipped`.
+- Check by running `plan` on the new copy: the approved changes should be gone.
+- Replace the original only after clear approval, and keep a dated backup.
 
-## بنية الماستر المتوقعة
-ورقة ` Mastersheet` (اسمها يبدأ بمسافة) فيها `National ID`, `Employee name`, `Company`, `Status`, `SALARY MASTER`, `GROSS`, `BASIC` وباقي البدلات، وورقة `Iqama Tracker` فيها رقم الإقامة في العمود الثاني و`Iqama Expiry Date` و`Master Status`. ملف الشركة مختلف؟ عدّل الأسماء أعلى السكربت مع المستخدم. البيرول يحتاج عمود `MOLID` لرقم الهوية.
+## Expected workbook layout
+- Sheet ` Mastersheet` (the name starts with a space) with `National ID`, `Employee name`, `Company`, `Status`, `SALARY MASTER`, `GROSS`, `BASIC` and the other allowances.
+- Sheet `Iqama Tracker` with the Iqama number in the second column, plus `Iqama Expiry Date` and `Master Status`.
+- The payroll file needs a `MOLID` column with the ID number.
 
-## الدورية
-- أسبوعي: زوهو والإقامات والعقود. شهري: أول ما يوصل البيرول.
-- المهمة المجدولة تشغّل `plan` فقط. التطبيق دائماً بموافقة شخص.
+If the company's file differs, adjust the names at the top of the script together with the user.
+
+## Schedule
+- Weekly: Zoho, Iqamas and contracts. Monthly: when payroll arrives.
+- A scheduled task runs `plan` only. Applying always needs a person's approval.
