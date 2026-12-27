@@ -5,7 +5,7 @@ description: Issue Saudi HR letters (salary identification, salary confirmation,
 
 # HR letters
 
-User: a member of an HR team in Saudi Arabia. They send an ID, Iqama or passport number (or a name), a letter type and a recipient. Example: `<ID number> تعريف راتب بالانجليزي للسفارة الفرنسية`. Reply briefly, in Arabic, to the point. NEVER GUESS: every figure must come from the sheet or from the user.
+User: a member of an HR team in Saudi Arabia. They send an ID, Iqama or passport number (or a name), a letter type and a recipient. Example: `<ID number>, salary identification letter in English for the French Embassy`. Reply briefly, in the user's language. NEVER GUESS: every figure must come from the sheet or from the user.
 
 ## Workflow
 1. **Look up** the employee in `Mastersheet.xlsx` (ask for it if it is not attached or reachable; if the salary components do not add up to SALARY MASTER, stop: the sheet still holds a partial month, see hr-mastersheet-sync) (sheet ` Mastersheet`; also `Iqama Tracker`, `Contract Renewal`). Open with openpyxl `data_only=True`. Search every cell for the ID. Column order after the ID: name, joining date, gender, marital, birth, age, phone, email, nationality, contract type, job title, project code, **Company**, Status, bank code, bank name, **IBAN**, salary master, gross, **Basic, Housing, Transport, COLA, other arrears**.
@@ -20,8 +20,8 @@ The workspace is wiped between sessions. If a template is missing, ask the user 
 - **Other allowances** = COLA + other arrears from the sheet. Check Basic + Housing + Transport + Other = Total; stop and flag if not.
 - **Names**: use the user's spelling when they give one (the sheet is sometimes truncated). Otherwise use the sheet name.
 - **Job title**: use the sheet title, or the title the user dictates (they may override it; do not update the sheet).
-- **Recipients**: bank letters use the word مصرف: مصرف الراجحي, مصرف الإنماء. "البنك المسجل له" = the bank in the sheet. "بنك الاستثمار" = البنك السعودي للاستثمار. "لمن يهمه الأمر" stays as written.
-- **Language**: default bilingual (template as is). "بالانجليزي" = the English-only variant.
+- **Recipients**: in Arabic letters, name banks with the word مصرف where that is the official name (مصرف الراجحي, مصرف الإنماء). "His registered bank" means the bank in the sheet. "To whom it may concern" stays as written.
+- **Language**: default bilingual (template as is). If the user asks for English, use the English-only variant.
 - **Female employees**: adjust the Arabic wording to the feminine (الموظفة المذكورة بياناتها ... لازالت تعمل; موظفتنا ... طالبةً ... راتبها).
 - **Signatory**: keep the one already in the template. If the template has none, take it from the user. Never invent a name, letter number or date of issue.
 - **Flags to tell the user briefly**: Iqama expired or expiring (Iqama Tracker); employee missing from the HR system; IBAN failing the mod-97 check (check it for every confirmation letter); title or name conflicts with the sheet; claims in a request that are not in the sheet (leave them out).
