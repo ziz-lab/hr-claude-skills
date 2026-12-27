@@ -1,35 +1,38 @@
 ---
 name: candidate-screening
-description: "فرز المرشحين مقابل متطلبات وظيفة، وكتابة رسائل التواصل معهم على LinkedIn، وتجهيز أسئلة مقابلة الفرز الأولية. استخدمه عند استلام سير ذاتية أو قائمة مرشحين أو طلب رسالة لمرشح."
+description: Screen candidates against job requirements, write LinkedIn messages to them, and prepare first-round interview questions. Use when given CVs, a list of candidates, or a request for a candidate message.
 ---
 
-# فرز المرشحين ورسائل LinkedIn
+# Candidate screening and LinkedIn messages
 
-## القاعدة الأولى
-الحكم على المرشح من المكتوب في سيرته أو ملفه فقط. لا تفترض خبرة أو مهارة غير مذكورة، ولا تستنتج العمر أو الجنسية أو أي صفة شخصية، ولا تستخدمها في التقييم.
+## First rule
+Judge a candidate only on what is written in the CV or profile. Do not assume experience or skills that are not mentioned. Do not infer age, nationality or any other personal trait, and never use one in the assessment.
 
-## المدخلات (اسأل عن الناقص)
-- الوصف الوظيفي أو المتطلبات: الأساسية والمفضّلة.
-- السير الذاتية أو قائمة المرشحين.
-- اسم المشروع أو الجهة إذا يُذكر في الرسائل.
+## Inputs (ask for what is missing)
+- Job description or requirements: essential and preferred.
+- CVs or a list of candidates.
+- Project or client name, if messages should mention it.
 
-## 1. الفرز
-لكل مرشح سطر في جدول (Excel إذا طُلب ملف):
-| المرشح | المتطلبات الأساسية المتحققة | الناقص | الدليل من السيرة | التصنيف |
-- التصنيف: «مناسب»، «محتمل»، «غير مطابق»، والسبب في جملة.
-- إذا المعلومة غير موجودة في السيرة اكتب «غير مذكور»، ولا تعتبرها ناقصة ولا متحققة.
-- في آخر الجدول: العدد في كل تصنيف.
+## 1. Screening
+One table row per candidate (Excel if a file is requested):
 
-## 2. رسائل LinkedIn
-- إذا عند المستخدم قالب رسالة معتمد فاستخدمه كما هو وبدّل المتغيرات فقط.
-- بدون قالب: رسالة قصيرة (3 إلى 5 أسطر): تحية بالاسم، الوظيفة والجهة، سبب اختيار المرشح من ملفه، والخطوة التالية.
-- لا تذكر راتبًا أو مزايا أو مواعيد إلا إذا أعطاها المستخدم.
-- عربي أو إنجليزي حسب لغة ملف المرشح، إلا إذا طلب المستخدم غير ذلك.
-- أعطِ رسالة أولى ورسالة متابعة.
+| Candidate | Essential requirements met | Missing | Evidence from the CV | Rating |
+|---|---|---|---|---|
 
-## 3. مقابلة الفرز الأولية
-- 6 إلى 8 أسئلة مرتبطة بالمتطلبات الأساسية، وسؤال عن التوفر وفترة الإشعار.
-- نموذج تقييم بسيط لكل سؤال: مطابق، جزئي، غير مطابق، وملاحظة.
+- Ratings: **Suitable**, **Possible** or **Not a match**, with the reason in one sentence.
+- If the CV does not mention something, write "Not mentioned". Do not count it as met or missing.
+- End with the number of candidates in each rating.
 
-## الأسلوب مع المستخدم
-ردود قصيرة جدًا، والنتيجة أولًا.
+## 2. LinkedIn messages
+- If the user has an approved template, use it as is and change only the variables.
+- Without a template: a short message of 3 to 5 lines with a greeting by name, the role and company, why this candidate was chosen, and the next step.
+- Do not mention salary, benefits or dates unless the user provides them.
+- Write in Arabic or English to match the candidate's profile, unless told otherwise.
+- Give a first message and a follow-up.
+
+## 3. First-round interview
+- 6 to 8 questions tied to the essential requirements, plus one on availability and notice period.
+- A simple score for each question: met, partly met, not met, with a note.
+
+## Style
+Very short replies in the user's language, with the result first.
