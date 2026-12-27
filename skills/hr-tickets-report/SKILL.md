@@ -1,48 +1,54 @@
 ---
 name: hr-tickets-report
-description: "تحليل ملف تذاكر (Tickets export) تصنيف الطلبات بالكلمات المفتاحية، فصل الإشعارات التلقائية، وقياس زمن الإغلاق بساعات العمل مقابل هدف 4 ساعات."
+description: Analyse a support ticket export. Classifies requests by keyword, separates automated notifications, and measures resolution time in working hours against a target (4 hours by default). Use for "analyse the tickets", "how long does a ticket take to close", "what do people ask for most".
 ---
 
+# HR tickets report
+
 ## When to use
-عند طلب تحليل ملف تذاكر/طلبات (أعمدة مثل: Ticket ID, Subject, Status, Created time, Resolved time, Closed time, First response time, Full name, Contact ID)، أو عند سؤال مثل «كم ساعة ياخذ إغلاق التذكرة؟» أو «أكثر الطلبات تكرارًا ومين يطلب أكثر؟».
+When asked to analyse a ticket export with columns such as Ticket ID, Subject, Status, Created time, Resolved time, Closed time, First response time, Full name and Contact ID.
 
-## المخرجات المطلوبة
-ثلاث أوراق: ورقة البيانات الأصلية + أعمدة مساعدة، ورقة «قواعد التصنيف»، ورقة «التحليل» (لوحة المؤشرات).
+## Output
+Three sheets: the original data with helper columns, `rules`, and `Analysis` (the dashboard).
 
-## الخطوة 1 — ورقة «قواعد التصنيف»
-- جدول `A:B` = الكلمة المفتاحية → التصنيف (عدة كلمات لنفس التصنيف؛ الأولوية بترتيب الصفوف، وضع قواعد الرسائل التلقائية أولًا).
-- جدول `D:E` = مُعرّف المُرسل (جزء من البريد/الاسم مثل zohomain, hr-ops, zohopeople, noreply, microsoftexchange, billing@) → «نظام / إشعارات تلقائية».
-- جدول `G:H` إعداد الدوام (مدخلات بنص أزرق): بداية الدوام 8، نهاية الدوام 17، ساعات اليوم `=H3-H2`، نمط العطلة `0000110` (الجمعة والسبت) بتنسيق نص `@` حتى لا تُفقد الأصفار.
-Done when: الجداول الثلاثة مكتوبة و`H5` يظهر `0000110` كنص.
+## Step 1: the `rules` sheet
+- `A:B` = keyword and category. Several keywords can share a category. Row order sets priority, so put automated-message rules first. Use keywords in the language of the tickets.
+- `D:E` = sender identifier (part of an email or name, such as zohomain, zohopeople, noreply, microsoftexchange, billing@) and `System / automated`.
+- `G:H` = working hours, as inputs in blue text: start `8`, end `17`, hours per day `=H3-H2`, weekend pattern `0000110` (Friday and Saturday). Format the pattern as text (`@`) so the zeros stay.
 
-## الخطوة 2 — أعمدة مساعدة في ورقة البيانات
-لكل صف (التواريخ في الملف نصية غالبًا):
-- التصنيف: `=IFERROR(INDEX(rules!$B$2:$B$N,MATCH(TRUE,ISNUMBER(SEARCH(rules!$A$2:$A$N,$B2)),0)),"أخرى")`
-- التاريخ `=DATEVALUE(LEFT(D2,10))` · الشهر `=TEXT(K2,"yyyy-mm")` · الساعة `=VALUE(MID(D2,12,2))` · اليوم `=TEXT(K2,"dddd")`
-- زمن أول رد بالساعات `=TIMEVALUE(G2)*24`
-- زمن الإغلاق التقويمي بالساعات `=((DATEVALUE(LEFT(F2,10))+TIMEVALUE(MID(F2,12,8)))-(K2+TIMEVALUE(MID(D2,12,8))))*24`
-- نوع المُرسل: نفس نمط INDEX/MATCH/SEARCH على جدول `D:E` مع `$I2&" "&$H2`، والافتراضي «مُرسل بشري».
-- وقت الإنشاء رقمي `R`، وقت الإغلاق رقمي `S`، ثم بداية/نهاية معدّلة داخل الدوام:
+Done when all three tables are filled in and `H5` shows `0000110` as text.
+
+## Step 2: helper columns in the data sheet
+Dates in these exports are usually text. The formulas assume created time in D, resolved time in F, first response in G, contact in H and I. Adjust them to the real columns.
+- Category: `=IFERROR(INDEX(rules!$B$2:$B$N,MATCH(TRUE,ISNUMBER(SEARCH(rules!$A$2:$A$N,$B2)),0)),"Other")`
+- Date `=DATEVALUE(LEFT(D2,10))`, month `=TEXT(K2,"yyyy-mm")`, hour `=VALUE(MID(D2,12,2))`, day `=TEXT(K2,"dddd")`
+- First response in hours: `=TIMEVALUE(G2)*24`
+- Calendar resolution time in hours: `=((DATEVALUE(LEFT(F2,10))+TIMEVALUE(MID(F2,12,8)))-(K2+TIMEVALUE(MID(D2,12,8))))*24`
+- Sender type: the same INDEX/MATCH/SEARCH pattern on `D:E` with `$I2&" "&$H2`, defaulting to `Person`.
+- Created time as a number in `R`, closed time as a number in `S`, then the start and end moved inside working hours:
   - `U =IF(NETWORKDAYS.INTL(R2,R2,wk)=0, WORKDAY.INTL(R2,1,wk)+open, IF(MOD(R2,1)<open, INT(R2)+open, IF(MOD(R2,1)>close, WORKDAY.INTL(R2,1,wk)+open, R2)))`
   - `V =IF(NETWORKDAYS.INTL(S2,S2,wk)=0, WORKDAY.INTL(S2,-1,wk)+close, IF(MOD(S2,1)>close, INT(S2)+close, IF(MOD(S2,1)<open, WORKDAY.INTL(S2,-1,wk)+close, S2)))`
-  - **زمن الإغلاق بساعات العمل** `T =MAX(0,(NETWORKDAYS.INTL(U2,V2,wk)-1)*dayH-(MOD(U2,1)-open)*24+(MOD(V2,1)-open)*24)`
-  حيث `open=H2/24`, `close=H3/24`, `dayH=H4`, `wk=H5` بمراجع مطلقة لورقة القواعد.
-- املأ الأعمدة بـ copy_paste_range من صف النمط، ثم `freezeRows(1)`.
-Done when: لا توجد أخطاء `#` في الأعمدة المساعدة، وعدد القيم الرقمية في عمود `T` = عدد التذاكر المغلقة.
+  - **Resolution time in working hours** `T =MAX(0,(NETWORKDAYS.INTL(U2,V2,wk)-1)*dayH-(MOD(U2,1)-open)*24+(MOD(V2,1)-open)*24)`
 
-## الخطوة 3 — لوحة «التحليل» (كل الأرقام معادلات)
-1. مؤشرات: إجمالي التذاكر، الفترة من/إلى، متوسط يومي، Closed/Open، عدد الطلبات البشرية مقابل إشعارات النظام، عدد المُرسلين المختلفين (SUMPRODUCT/COUNTIF)، متوسط أول رد، نسبة الرد أقل من ساعة.
-2. جدول التصنيفات: التصنيف | الإجمالي (COUNTIF) | % | طلبات بشرية (COUNTIFS) | إشعارات نظام | متوسط أول رد | متوسط زمن الإغلاق — مرتبًا تنازليًا + صف إجمالي.
-3. أكثر المُرسلين: جدولان — جميع المصادر، ثم البشريون فقط — بأعمدة النوع/البريد/العدد/%/أكثر تصنيف لديه (INDEX+MATCH(MAX(COUNTIFS)))/متوسط أول رد.
-4. الشهري، أيام الأسبوع، ساعات الذروة (فئات بحدود من/إلى في خلايا وCOUNTIFS تشير إليها).
-5. قسم SLA: خلية هدف قابلة للتعديل (نص أزرق، 4 ساعات افتراضيًا)، وعمودان متجاوران: **بساعات العمل** (المقياس المعتمد) و**بالساعات التقويمية** (للمقارنة) — متوسط، وسيط، `TEXT(med/24,"[h]:mm")`، داخل الهدف، نسبة الالتزام، عدد ومتوسط المتجاوزة.
-6. نفس مقياسي الزمن مضافين لجدول التصنيفات والجدول الشهري؛ وتنسيق شرطي أحمر لنسبة التزام < 50%.
-7. أسطر خلاصة نصية بمعادلات `="..."&TEXT(خلية,"0.0")&"..."` تشرح: نسبة الإشعارات التلقائية، أكثر ثلاث طلبات بشرية، أكثر جهة طلبًا، الذروة، ولماذا المتوسط أعلى من الوسيط.
-8. رسوم بيانية: أشرطة لأكثر التصنيفات، أعمدة شهرية، أشرطة لأكثر المُرسلين البشريين، أعمدة لساعات الذروة (استخدم جدول بيانات مساعد مكوّن من عمودين متجاورين لأن المصدر يجب أن يكون نطاقًا متصلًا).
-Done when: قراءة `text` للخلايا تُظهر التنسيقات صحيحة ولا توجد أخطاء صيغ.
+  Here `open=H2/24`, `close=H3/24`, `dayH=H4` and `wk=H5`, as absolute references to the rules sheet.
+- Fill the formulas down and freeze the first row.
 
-## قواعد ثابتة
-- الوسيط هو المؤشر الرئيسي للزمن النموذجي، والمتوسط ثانوي مع ذكر عدد التذاكر المتجاوزة.
-- افصل دائمًا الإشعارات التلقائية عن الطلبات البشرية قبل الإجابة على «مين يطلب أكثر».
-- لا تكتب أرقامًا محسوبة يدويًا؛ كل رقم في اللوحة معادلة ترجع للبيانات.
-- اذكر صراحة أن الفرق بين المقياسين هو وقت خارج الدوام وليس تأخيرًا من الفريق.
+Done when the helper columns have no `#` errors and the count of numbers in `T` equals the number of closed tickets.
+
+## Step 3: the `Analysis` dashboard (every number is a formula)
+1. Key figures: total tickets, period, daily average, closed and open, people versus system messages, number of different senders, average first response, share answered within an hour.
+2. Categories: total, %, requests from people, system messages, average first response, average resolution time. Sort high to low and add a total row.
+3. Top senders in two tables, all sources and people only: type, email, count, %, most common category, average first response.
+4. By month, weekday and time of day.
+5. SLA: an editable target cell (blue text, 4 hours by default) with two columns side by side, **working hours** (the main measure) and **calendar hours** (for comparison). Show average, median, `TEXT(med/24,"[h]:mm")`, number within target, compliance %, and the count and average of tickets over target.
+6. Add both time measures to the category and month tables, with red conditional formatting below 50% compliance.
+7. Summary sentences built with formulas (`="..."&TEXT(cell,"0.0")&"..."`): share of automated messages, top three requests from people, top requester, peak time, and why the average is above the median.
+8. Charts: bars for top categories, columns by month, bars for top senders, columns for peak hours.
+
+Done when the displayed text is formatted correctly and there are no formula errors.
+
+## Fixed rules
+- The median is the main measure of typical time. Show the average second, with the number of tickets over target.
+- Separate automated messages from people before answering "who asks the most".
+- Do not type calculated numbers. Every figure is a formula that refers to the data.
+- State that the gap between the two measures is time outside working hours, not a delay by the team.
