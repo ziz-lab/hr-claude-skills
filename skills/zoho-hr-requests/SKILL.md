@@ -1,84 +1,85 @@
 ---
 name: zoho-hr-requests
-description: "رفع طلبات الموارد البشرية في Zoho People: فواتير سداد للمالية (إقامات، رخص عمل، تابعين، خروج وعودة، سفر)، ورفع خطابات التثبيت مع Bank Confirmation، ومتابعة الحالات. عند \"ارفع في زوهو\" أو \"ارفع التثبيت\"."
+description: File HR requests in Zoho People. Submits SADAD bill payments to finance (Iqamas, work permits, dependants, exit and re-entry, travel), uploads signed salary confirmation letters, and tracks request status. Use for "submit this in Zoho", "upload the salary confirmation", "what happened to my requests".
 ---
 
-# رفع الطلبات في زوهو
+# Zoho HR requests
 
-الرد بالعربي، مختصر ومباشر. لا تخمّن أي رقم أو اسم أو مبلغ: كلها من المستخدم أو الماستر شيت أو زوهو.
+Reply briefly, in the user's language. Never guess a number, name or amount: they all come from the user, the mastersheet or Zoho.
 
-## الدخول
-- افتح `people.zoho.com` على حساب شركة المستخدم. أول مرة: اطلب منه روابط نموذج فواتير السداد، ونموذج طلبات العلاقات الحكومية، ونموذج طلبات الخطابات، لأن أسماء النماذج وروابطها تختلف من شركة لشركة. اقترح عليه حفظها في هذا الملف.
-- استخدم المتصفح المتاح (المتصفح المدمج أو Chrome) بحساب المستخدم نفسه. إذا طلع تسجيل دخول أو رمز OTP، وقّف واطلب منه يسجّل بنفسه. لا تكتب رمز تحقق أبداً.
-- اقرأ الصفحات كنص قبل لقطات الشاشة. نافذة الشاشة الضيقة قد تخفي زر Add Record، فافتح رابط النموذج مباشرة.
+## Access
+- Open `people.zoho.com` in the available browser, with the user's own account. The first time, ask for the links to the bill payment, government relations and letter request forms, because names and links differ between companies. Suggest saving them in this file.
+- If a sign-in page or one-time code appears, stop and ask the user to sign in. Never type a verification code.
+- Read pages as text before taking screenshots. A narrow window can hide the Add Record button, so open the form link directly.
 
-## كيف تمشي الدورة
-1. الموظف يرفع طلب في نموذج **طلبات العلاقات الحكومية**: خروج وعودة، تجديد إقامة، تجديد إقامة ورخصة عمل، تغيير مهنة، إصدار إقامة، زيارة عمل، أخرى.
-2. المستخدم يطلع فاتورة السداد من مقيم أو قوى، ويعطيك الرقم والمبلغ.
-3. ترفع **Bill Payment** للمالية.
-4. بعد الدفع، يكتب المستخدم في طلب الموظف "تم سداد الرسوم" ويرفق التأشيرة أو الإيصال.
+## How the cycle works
+1. The employee submits a **government relations request**: exit and re-entry, Iqama renewal, Iqama and work permit renewal, profession change, new Iqama, business visit or other.
+2. The user issues the SADAD bill from Muqeem or Qiwa and gives you the number and amount.
+3. You submit a **bill payment** to finance.
+4. After payment, the user notes on the employee's request that the fees are paid and attaches the visa or receipt.
 
-## حقول نموذج Bill Payments
-هذا مثال لنموذج شائع. إذا نموذج الشركة مختلف، اقرأ الحقول من الشاشة وطابقها بالمعنى.
-| الحقل | إلزامي | القيمة |
+## Bill payment fields
+This is a common form. If the company's form differs, read the fields on screen and match them by meaning.
+
+| Field | Required | Value |
 |---|---|---|
-| Employee Name | تلقائي | اسم صاحب الحساب (لا تغيّره) |
-| Customer Name | ✅ | الجهة (الجدول تحت) |
-| Payment Method | ✅ | `SADAD` أو `Bank Transfer` |
-| Payment Type | | `Local` (أو `International`) |
-| SADAD Number | مع SADAD | الجدول تحت |
-| Biller Number | | فاضي في الإقامات ورخص العمل. يُعبّأ فقط إذا الفاتورة فيها رقم مفوتر |
-| Project Name - اسم المشروع | ✅ | حسب شركة الموظف (تحت) |
-| Currency | | `SAR`. بعدها يظهر حقل المبلغ |
-| Amount to be Paid | | برقمين عشريين، **مطابق للفاتورة بالضبط** |
-| IBAN / Beneficiary Name / Swift Code | مع Bank Transfer | من فاتورة المورّد أو شهادة الآيبان |
-| Remarks | | الصيغة تحت، كل معلومة في سطر |
-| Invoice / Payment Proof / Bank Certificate | | المرفقات إن وجدت (حد 5MB) |
-| Do you have tax invoice? | ✅ | `No` للرسوم الحكومية، `Yes` مع إرفاق الفاتورة الضريبية |
+| Employee Name | Automatic | The account owner. Do not change it |
+| Customer Name | Yes | The authority (table below) |
+| Payment Method | Yes | `SADAD` or `Bank Transfer` |
+| Payment Type | | `Local` or `International` |
+| SADAD Number | With SADAD | Table below |
+| Biller Number | | Empty for Iqamas and work permits. Fill in only if the bill has one |
+| Project Name | Yes | By the employee's company (below) |
+| Currency | | `SAR`. The amount field appears after this |
+| Amount to be Paid | | Two decimals, **exactly as on the bill** |
+| IBAN / Beneficiary Name / Swift Code | With Bank Transfer | From the supplier's invoice or IBAN certificate |
+| Remarks | | Format below, one item per line |
+| Invoice / Payment Proof / Bank Certificate | | Attachments, if any |
+| Do you have tax invoice? | Yes | `No` for government fees. `Yes` with the tax invoice attached |
 
-## الجهة ورقم السداد حسب الطلب
-| الطلب | Customer Name | SADAD Number | المبلغ المعتاد |
+## Authority and SADAD number by request
+| Request | Customer Name | SADAD Number | Usual amount (SAR) |
 |---|---|---|---|
-| تجديد إقامة | `MOI` | **رقم إقامة الموظف** | 650 للسنة |
-| تجديد إقامة تابعين | `MOI` | **رقم إقامة الموظف العائل** | حسب سداد البنك |
-| خروج وعودة | `MOI` | رقم إقامة الموظف | 200 (مفردة 60 يوم) |
-| تجديد رخصة عمل | `MHRSD` | **رقم فاتورة قوى** (15 رقم) | 8500 للسنة |
-| إقامة + رخصة عمل معاً | `MOI - MHRSD` | `<رقم فاتورة قوى> - <رقم الإقامة>` | 9150 للسنة، 4575 لستة أشهر |
-| سفر (طيران/فندق) | اسم وكالة السفر من فاتورتها | — Bank Transfer، والآيبان من الفاتورة نفسها | حسب فاتورة الوكالة، وأرفق الحجز |
+| Iqama renewal | `MOI` | **Employee's Iqama number** | 650 a year |
+| Dependants' Iqama renewal | `MOI` | **Sponsoring employee's Iqama number** | As shown in the bank's SADAD |
+| Exit and re-entry | `MOI` | Employee's Iqama number | 200 (single, 60 days) |
+| Work permit renewal | `MHRSD` | **Qiwa bill number** (15 digits) | 8,500 a year |
+| Iqama and work permit | `MOI - MHRSD` | `<Qiwa bill number> - <Iqama number>` | 9,150 a year, 4,575 for six months |
+| Travel (flight or hotel) | Agency name from its invoice | None. Bank Transfer with the IBAN on the invoice | As invoiced. Attach the booking |
 
-المبالغ المعتادة للمراجعة فقط. المبلغ الصحيح هو اللي في الفاتورة أو من المستخدم. إذا اختلف، نبّه بسطر.
+Usual amounts are only a sanity check, and fees change. The correct amount is the one on the bill or from the user. If it differs, say so in one line.
 
-## اسم المشروع
-حسب عمود Company في الماستر شيت. أول مرة: اسأل المستخدم عن اسم المشروع المقابل لكل شركة، ولا تخمّنه.
-الماستر شيت: اطلبه من المستخدم إذا ما كان مرفق. إذا الموظف مو موجود أو المشروع غير واضح، اسأل.
+## Project name
+Taken from the Company column in the mastersheet. The first time, ask which project name belongs to each company. If the employee is not in the sheet or the project is unclear, ask.
 
-## صيغة Remarks (كل سطر لحاله)
-- إقامة: `تجديد اقامة الموظف : <الاسم>` / `رقم الاقامة : <الرقم>` / `المدة : سنة`
-- رخصة عمل: `تجديد رخصة عمل الموظف : <الاسم>` / `رقم الاقامة : <الرقم>` / `المدة : ١٢ شهر`
-- الاثنين: `تجديد اقامة ورخصة عمل الموظف : <الاسم>` / `الاقامة : <الرقم>` / `المده : سنه` / وإذا على مشروع ثاني: `الكوست سينتر <المشروع> على كفالة <المنشأة>`
-- تابعين: `تجديد اقامة تابعين الموظف : <الاسم>` / `المده : سنه` / `تاريخ نهاية الاقامه بالهجري` / `<من>` / `الى` / `<إلى>` / `نامل مطابقة المبلغ في سداد البنك` / `في حال عدم التطابق نامل تعميد المبلغ الظاهر في سداد البنك`
-- خروج وعودة: `تاشيرة خروج عوده للموظف : <الاسم>` / `رقم الاقامة : <الرقم>` / `المدة : <الأيام> مفرده حسب السياسة`
-- سفر: المسار وتفصيل المبالغ والإجمالي، مثل `حجز طيران للموظف: <الاسم>` / `<من> - <إلى>`
+## Remarks format (each item on its own line)
+Use the language the finance team works in.
+- Iqama: `Iqama renewal for: <name>` / `Iqama number: <number>` / `Period: 1 year`
+- Work permit: `Work permit renewal for: <name>` / `Iqama number: <number>` / `Period: 12 months`
+- Both: `Iqama and work permit renewal for: <name>` / `Iqama number: <number>` / `Period: 1 year`. If the cost belongs to another project: `Cost center <project>, sponsored by <establishment>`
+- Dependants: `Dependants' Iqama renewal for: <name>` / `Period: 1 year` / `Hijri expiry: from <date> to <date>` / `Please match the amount in the bank's SADAD. If it differs, please approve the amount shown there.`
+- Exit and re-entry: `Exit and re-entry visa for: <name>` / `Iqama number: <number>` / `Period: <days> days, single, per policy`
+- Travel: `Flight booking for: <name>` / `<from> - <to>` / amounts and total
 
-## الخطوات
-1. **اجمع**: نوع الطلب، اسم الموظف، رقم الإقامة، رقم السداد أو فاتورة قوى، المبلغ، المدة. الناقص بسؤال واحد.
-2. **تحقق**: الموظف في الماستر (الاسم، الشركة، الإقامة). رقم الإقامة 10 أرقام ويبدأ بـ 2، وفاتورة قوى 15 رقم. **لا تكرر**: ابحث في Bill Payments عن نفس رقم السداد أو نفس الموظف والنوع خلال 30 يوم، وإذا موجود نبّه ولا ترفع.
-3. **عبّئ**: Payment Method أولاً، ثم Currency = SAR عشان يظهر المبلغ.
-4. **اعرض** ملخص بسطر لكل حقل، ثم اسأل: "أرفعه؟"
-5. **بعد الموافقة** اضغط `Submit`، ثم افتح الطلب وتأكد إن الحالة Pending وفيه Approver. إذا ظهر `Send for Approval` اضغطه مرة وحدة فقط.
-6. **سلّم** بسطر: تم الرفع + المبلغ + المعتمد.
+## Steps
+1. **Collect**: request type, employee name, Iqama number, SADAD or Qiwa bill number, amount, period. Ask for what is missing in one question.
+2. **Check**: the employee in the mastersheet (name, company, Iqama). An Iqama number has 10 digits and starts with 2. A Qiwa bill number has 15 digits. **No duplicates**: search bill payments for the same SADAD number, or the same employee and type within 30 days. If found, say so and do not submit.
+3. **Fill in**: Payment Method first, then Currency = SAR so the amount field appears.
+4. **Show** a summary, one line per field, then ask: "Submit it?"
+5. **After approval**, press `Submit`, open the request and check that it is Pending with an approver. If `Send for Approval` appears, press it once only.
+6. **Report** in one line: submitted, amount, approver.
 
-## رفع التثبيت (Letters Request)
-- الموظف يرفع الطلب. الأنواع: تعريف، تثبيت راتب، سفارة، تصديق زيارة، مسيرات رواتب، إخلاء طرف من البنك، أخرى.
-- في الطلب: المسمى عربي وإنجليزي، القسم، الهوية أو الإقامة، الآيبان، البنك، تاريخ المباشرة، الجهة، اللغة، تصديق الغرفة. قارنها بالماستر ونبّه على أي اختلاف.
-- **الرفع**: افتح طلب الموظف، وارفع الخطاب **بعد التوقيع** (PDF) في `Attach Request - الخطاب بعد التوقيع`، ثم فعّل **Bank Confirmation** (`Salary Confirmation to the bank ?` = true) إذا الخطاب لبنك. ما عندك النسخة الموقّعة؟ اطلبها.
-- أول مرة: صوّر الشاشة قبل الحفظ وتأكد من مكان الحقول وزر الاعتماد.
+## Uploading a salary confirmation letter
+- The employee submits a letter request: salary identification, salary confirmation, embassy letter, visit attestation, payslips, bank clearance or other.
+- Compare the request with the mastersheet (job title, department, ID or Iqama, IBAN, bank, joining date, recipient, language) and point out any difference.
+- Open the employee's request and attach the letter **after it is signed** (PDF). If it is for a bank, turn on the bank confirmation field. No signed copy? Ask for it.
+- The first time, take a screenshot before saving and check the fields and the approval button.
 
-## المتابعة
-"وش صار على طلباتي": جدول قصير (التاريخ، الموظف، النوع، المبلغ، الحالة، المعتمد). الحالات: Approval Pending، Approved، Rejected، Record Cancelled. نبّه على المرفوض أو المعلّق أكثر من 3 أيام.
+## Tracking
+For "what happened to my requests", show a short table: date, employee, type, amount, status, approver. Flag anything rejected, or pending for more than three days.
 
-## ممنوع
-- Submit أو اعتماد أو رفض بدون موافقة المستخدم على هذا الطلب بالذات.
-- تعديل طلب معتمد أو حذف أي طلب.
-- كتابة كلمة مرور أو رمز OTP.
-- نوع طلب مو موجود هنا: اسأل وين يُرفع وبأي جهة وطريقة، واقترح تحديث هذي المهارة.
+## Never
+- Submit, approve or reject without the user's approval for that specific request.
+- Edit an approved request or delete any request.
+- Type a password or one-time code.
+- Guess how to file a request type that is not listed. Ask where it goes, then suggest updating this skill.
