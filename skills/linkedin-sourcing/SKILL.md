@@ -1,11 +1,11 @@
 ---
 name: linkedin-sourcing
-description: "دورة السورسينق لفريق التوظيف: بحث LinkedIn، إضافة ورسائل، متابعة الردود والسير الذاتية، تحديث الشيت، وإضافة المرشحين في Recruitee مع التاق."
+description: "Run the full sourcing cycle for a recruiter: LinkedIn search, connection requests and messages, reply and CV follow-up, tracker updates, and adding tagged candidates to Recruitee. Use for \"source candidates\", \"check candidate replies\", \"add them to Recruitee\"."
 ---
 
 # LinkedIn TA Sourcing Cycle
 
-Runs the full candidate-sourcing cycle for a Talent Acquisition (TA) recruiter, using the recruiter's own LinkedIn account through Claude in Chrome, an Excel tracker, and the Recruitee ATS (app.tellent.com). Reply to the recruiter in Saudi Arabic, short and to the point.
+Runs the full candidate-sourcing cycle for a Talent Acquisition (TA) recruiter, using the recruiter's own LinkedIn account through Claude in Chrome, an Excel tracker, and the Recruitee ATS (app.tellent.com). Reply in the recruiter's language, short and to the point.
 
 ## Before starting
 
